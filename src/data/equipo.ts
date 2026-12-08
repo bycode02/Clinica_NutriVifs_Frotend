@@ -6,7 +6,7 @@ export type MiembroEquipo = {
   status: "Activo" | "Inactivo";
 };
 
-// Se copia a localStorage ("admin-users") la primera vez que se abre el sitio.
+// Equipo que se muestra en Inicio (contenido fijo del sitio).
 export const EQUIPO_INICIAL: MiembroEquipo[] = [
   {
     id: "USR002",

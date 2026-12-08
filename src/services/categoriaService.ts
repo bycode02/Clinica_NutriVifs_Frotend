@@ -11,11 +11,6 @@ export async function obtenerCategorias(): Promise<Categoria[]> {
   return respuesta.data;
 }
 
-export async function obtenerCategoria(id: number): Promise<Categoria> {
-  const respuesta = await api.get<Categoria>(`/categories/${id}`);
-  return respuesta.data;
-}
-
 export async function crearCategoria(name: string): Promise<Categoria> {
   const respuesta = await api.post<Categoria>("/categories", { name });
   return respuesta.data;

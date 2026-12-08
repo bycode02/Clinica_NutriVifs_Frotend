@@ -11,7 +11,7 @@ Module._extensions[".ts"] = (module, filename) => {
   const source = fs.readFileSync(filename, "utf8").replace(/import\.meta\.env/g, "({})");
   module._compile(ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2023, jsx: ts.JsxEmit.ReactJSX } }).outputText, filename);
 };
-const { requireRole, validateUser, validateStock, validateProduct, normalizeCategory } = require("../src/utils/administracion.ts");
+const { requireRole, validateStock, validateProduct, normalizeCategory } = require("../src/utils/administracion.ts");
 const user = { name: "Prueba", apellido: "Roles", email: "roles@duoc.cl", birthDate: "2000-01-01", direccion: "Prueba 123", genero: "otro", phone: "", region: "Metropolitana de Santiago", comuna: "Santiago", password: "Prueba123", role: "Cliente", failedAttempts: 0, locked: false };
 // Deja la sesión como queda después de un login en la API: los datos de sesión y el token.
 // Sin token, AppProvider no restaura la sesión.
@@ -42,15 +42,6 @@ test("productos validan distribuidora, precio y pertenencia a categoría", () =>
   // Símbolos comunes en nombres de medicamentos
   for (const name of ["Vetmedin 2.5mg", "Omega vet 3-6-9", "Amoxicilina + Ác. clavulánico (500mg)", "Lab. O'Brien & Cía"]) assert.doesNotThrow(() => validateProduct({ ...product, name }, ["VACUNAS"]));
 });
-test("usuarios reutilizan restricciones existentes", () => {
-  assert.doesNotThrow(() => validateUser(user, []));
-  for (const patch of [{ email: "a@example.com" }, { password: "minuscula" }, { birthDate: "2020-01-01" }, { phone: "1234" }, { name: "" }, { region: "" }, { role: "otro" }]) assert.throws(() => validateUser({ ...user, ...patch }, []));
-});
-test("duplicados no distinguen mayúsculas y editar no duplica el propio usuario", () => {
-  assert.throws(() => validateUser({ ...user, email: "ROLES@DUOC.CL" }, [user]));
-  assert.doesNotThrow(() => validateUser(user, [user], user.email));
-  assert.throws(() => validateUser({ ...user, email: "otro@duoc.cl" }, [user]));
-});
 
 Module._extensions[".tsx"] = Module._extensions[".ts"];
 const { createElement } = require("react");
@@ -80,7 +71,6 @@ for (const role of [null, "Cliente", "Vendedor", "Administrador"]) {
       removeItem: key => storage.delete(key),
     } });
     try {
-      storage.set("clinica-nutridifs-profiles", JSON.stringify([{ ...user, role: role || "Cliente" }]));
       if (role) guardarSesion(storage, { ...user, role });
       // /perfil pide sesión: sin sesión redirige al login (se prueba abajo)
       for (const route of publicRoutes.filter(r => role || r !== "/perfil")) {
@@ -122,7 +112,6 @@ test("rutas protegidas por rol", () => {
   try {
     for (const role of [null, "Cliente", "Vendedor", "Administrador"]) {
       storage.clear();
-      storage.set("clinica-nutridifs-profiles", JSON.stringify([{ ...user, role: role || "Cliente" }]));
       if (role) guardarSesion(storage, { ...user, role });
       for (const [route, permitidos] of Object.entries(protegidas)) {
         const html = render(route);
@@ -188,14 +177,7 @@ test("tarjeta y detalle agotados bloquean agregar y muestran el aviso", () => wi
   }
 }));
 
-const { DEFAULT_ADMIN, ADMIN_SEED_KEY, seedAdmin, routeForRole } = require("../src/data/defaultAdmin.ts");
-test("administrador inicial se crea una vez sin duplicar ni sobrescribir cambios posteriores", () => {
-  const seeded = seedAdmin([user, { ...DEFAULT_ADMIN, role: "Cliente" }], false);
-  assert.equal(seeded.filter(p => p.email === DEFAULT_ADMIN.email).length, 1);
-  assert.equal(seeded.find(p => p.email === DEFAULT_ADMIN.email).role, "Administrador");
-  const edited = seeded.map(p => p.email === DEFAULT_ADMIN.email ? { ...p, direccion: "Nueva 123" } : p);
-  assert.deepEqual(seedAdmin(edited, true), edited);
-});
+const { routeForRole } = require("../src/data/defaultAdmin.ts");
 
 // El login, los intentos fallidos y el bloqueo ahora los valida el backend
 // La compra, el stock, los productos y los usuarios también viven en la API: se prueban en el

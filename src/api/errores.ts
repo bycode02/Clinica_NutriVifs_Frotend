@@ -41,8 +41,3 @@ export function erroresDeCampos(
     Object.entries(errores).map(([campo, mensaje]) => [nombres[campo] ?? campo, mensaje]),
   );
 }
-
-// Código HTTP del error (ej. 409), o null si no hubo respuesta
-export function estadoDeError(error: unknown): number | null {
-  return axios.isAxiosError(error) ? (error.response?.status ?? null) : null;
-}

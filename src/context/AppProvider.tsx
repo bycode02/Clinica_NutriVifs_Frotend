@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { EQUIPO_INICIAL, type MiembroEquipo } from "../data/equipo";
+import { EQUIPO_INICIAL } from "../data/equipo";
 import { imagenProducto } from "../data/productos";
 import { STORAGE_KEYS, loadObject, remove, save } from "../utils/storage";
 import { validarRegistro, INICIAL } from "../utils/registro";
@@ -35,7 +35,7 @@ function siguienteCodigo(products: ProductoCatalogo[]): string {
 }
 
 function loadCart(): CartItem[] {
-  const saved = loadObject<unknown>(STORAGE_KEYS.CART) ?? loadObject<unknown>(STORAGE_KEYS.LEGACY_CART);
+  const saved = loadObject<unknown>(STORAGE_KEYS.CART);
   if (!Array.isArray(saved)) return [];
   return saved
     .filter((item) => item && Number(item.quantity) > 0)
@@ -65,7 +65,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   });
   // El carrito se queda en el navegador; el stock y el precio los valida la API al comprar
   const [cart, setCart] = useState<CartItem[]>(loadCart);
-  const [team] = useState(() => (loadObject<MiembroEquipo[]>(STORAGE_KEYS.ADMIN_USERS) ?? EQUIPO_INICIAL).filter(user => user.status !== "Inactivo"));
+  const team = EQUIPO_INICIAL.filter(user => user.status !== "Inactivo");
   useEffect(() => { save(STORAGE_KEYS.CART, cart); }, [cart]);
 
   // Ajusta el carrito al catálogo vigente (precio, nombre y stock disponibles)

@@ -20,11 +20,6 @@ export async function obtenerProductos(categoryId?: number): Promise<Producto[]>
   return respuesta.data;
 }
 
-export async function obtenerProducto(id: string): Promise<Producto> {
-  const respuesta = await api.get<Producto>(`/products/${encodeURIComponent(id)}`);
-  return respuesta.data;
-}
-
 export async function crearProducto(producto: ProductoForm): Promise<Producto> {
   const respuesta = await api.post<Producto>("/products", cuerpo(producto));
   return respuesta.data;

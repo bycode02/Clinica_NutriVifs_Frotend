@@ -16,12 +16,6 @@ export async function obtenerMisCompras(): Promise<Boleta[]> {
   return respuesta.data;
 }
 
-// Una boleta: su dueño, o Vendedor y Administrador
-export async function obtenerBoleta(id: number): Promise<Boleta> {
-  const respuesta = await api.get<Boleta>(`/receipts/${id}`);
-  return respuesta.data;
-}
-
 // Todas las ventas del período (Vendedor y Administrador)
 export async function obtenerVentas(rango: RangoFechas = {}): Promise<Boleta[]> {
   const respuesta = await api.get<Boleta[]>("/receipts", { params: rango });

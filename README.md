@@ -33,9 +33,10 @@ src/
   data/                Productos, servicios, regiones/comunas y equipo
   hooks/usePage.ts     Título de la pestaña y clase del <body> por página
   pages/               Una página por ruta (Inicio, Productos, Carrito, ...)
-  utils/               Validaciones, formato de moneda y localStorage
+  api/                 Axios (URL del backend, JWT, renovación del token) y errores
+  services/            Llamadas a la API REST por recurso (productos, usuarios, boletas...)
+  utils/               Validaciones, formato de moneda y localStorage (carrito y sesión)
   styles/app.css       Estilos del sitio
-version-anterior/      Sitio original en HTML/CSS/JS (solo como referencia)
 ```
 
 ## Rutas
@@ -54,8 +55,9 @@ version-anterior/      Sitio original en HTML/CSS/JS (solo como referencia)
 | `/registro`      | Crear cuenta                             |
 | `/perfil`        | Datos del usuario y cerrar sesión        |
 
-Los datos (carrito, cuentas, sesión, stock y equipo) se guardan en
-`localStorage` con las mismas claves que usaba el sitio anterior.
+Usuarios, productos, categorías, stock, compras y pacientes se guardan en la base de datos
+a través del backend (`miapi-backend-nutrivfis`). En `localStorage` solo quedan los tokens,
+los datos de la sesión y el carrito antes de confirmar la compra.
 
 
 ## Roles y administración
@@ -68,7 +70,7 @@ El registro público crea clientes. El inicio de sesión comprueba la cuenta y s
 
 Los formularios de usuarios comparten las validaciones del registro existente. Productos: nombre y distribuidora de al menos tres caracteres alfanuméricos, sin símbolos; precio entero CLP de al menos tres dígitos; stock entero positivo al crear y no negativo al editar. Categorías: mínimo tres letras, espacios permitidos, conversión a mayúsculas y sin duplicados. Eliminar una categoría conserva sus productos sin categoría. La distribuidora no se presenta en el catálogo comercial.
 
-Los datos se guardan en localStorage del navegador. No hay backend: las contraseñas y la autorización locales son exclusivamente para demostración, no para producción. Un despliegue real requiere autenticación, autorización e inventario transaccional en servidor, además de contraseñas protegidas.
+La autenticación, los permisos por rol, el stock y las compras los valida el backend (JWT y contraseñas con BCrypt). Las validaciones del frontend son solo para avisar al usuario antes de enviar.
 
 Validación: `npm run build`, `npm run lint`, `npm run test:roles`. En entornos Windows restringidos que bloqueen la carga de configuración de Vite, se puede usar `node --experimental-strip-types node_modules/vite/bin/vite.js build --configLoader native` después de comprobar TypeScript.
 
@@ -149,6 +151,6 @@ La versión instalada de React Router declara Node >=22.22.0. Se recomienda usar
 
 ## Stock y cuenta inicial
 
-El carrito no reserva ni descuenta unidades. Al confirmar la compra, `checkout` verifica el carrito persistido, los precios y todas las cantidades contra el inventario actual antes de guardar el descuento y vaciar el carrito. Los productos agotados muestran “Producto sin stock” y no se pueden agregar. Administrador y vendedor pueden aumentar o reducir el stock desde PRODUCTOS → Guardar stock, incluso dejarlo en cero. Los productos nuevos requieren al menos una unidad.
+El carrito no reserva ni descuenta unidades. Al confirmar la compra, el backend (`POST /receipts`) verifica precios y stock de todo el carrito, descuenta el inventario y guarda la boleta. Los productos agotados muestran “Producto sin stock” y no se pueden agregar. Administrador y vendedor pueden aumentar o reducir el stock desde PRODUCTOS → Guardar stock, incluso dejarlo en cero. Los productos nuevos requieren al menos una unidad.
 
-`src/data/defaultAdmin.ts` define la cuenta inicial `admin@duoc.cl`, con el perfil solicitado y la contraseña inicial configurada en ese archivo. Se inicializa una sola vez por navegador mediante `clinica-nutridifs-admin-seeded-v1`; después se conservan sus cambios. La inicialización sustituye una cuenta previa con ese mismo correo y conserva las demás cuentas. Los perfiles existentes conservan sus roles; el registro público siempre crea clientes.
+Los usuarios de prueba (uno por rol) los crea el backend al iniciar; ver el README de `miapi-backend-nutrivfis`.

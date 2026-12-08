@@ -1,39 +1,7 @@
-import type { Profile, ProductoCatalogo, Role } from "../context/AppContext";
-import { validarRegistro } from "./registro";
-import { normalizeEmail } from "./validaciones";
-export const ROLES: Role[] = ["Administrador", "Vendedor", "Cliente"];
+import type { ProductoCatalogo, Role } from "../context/AppContext";
 export function requireRole(role: Role | undefined, allowed: Role[]) {
   if (!role || !allowed.includes(role))
     throw new Error("No tienes permiso para realizar esta operación.");
-}
-export function validateUser(
-  profile: Profile,
-  users: Profile[],
-  originalEmail?: string,
-) {
-  const errors = validarRegistro({
-    ...profile,
-    confirmPassword: profile.password,
-    aceptaTerminos: true,
-  }, false, !!originalEmail && users.some(user => user.email === originalEmail && user.apellido === ""));
-  const error = Object.values(errors).find(Boolean);
-  if (error) throw new Error(error);
-  if (!ROLES.includes(profile.role || "Cliente"))
-    throw new Error("Rol inválido.");
-  if (
-    users.some(
-      (u) =>
-        u.email !== originalEmail &&
-        normalizeEmail(u.email) === normalizeEmail(profile.email),
-    )
-  )
-    throw new Error("Ese correo ya está registrado.");
-  if (
-    users.some(
-      (u) => u.email !== originalEmail && u.password === profile.password,
-    )
-  )
-    throw new Error("Esa contraseña ya está en uso.");
 }
 export function validateStock(stock: number) {
   if (!Number.isSafeInteger(stock) || stock < 0)
